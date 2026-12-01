@@ -2,6 +2,7 @@
 
 import { 
   apiGet, 
+  apiGetAll,
   apiPost, 
   apiPut, 
   apiDelete 
@@ -53,7 +54,7 @@ export class DepartamentosService {
 
   // Listar apenas departamentos ativos
   static async listarAtivos(): Promise<ApiPaginatedResponse<Departamento>> {
-    return this.listar({ ativo: true });
+    return apiGetAll<Departamento>('/departamentos', { ativo: true });
   }
 
   // Verificar se código já existe

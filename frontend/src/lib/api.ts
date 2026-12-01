@@ -216,6 +216,41 @@ export async function apiGet<T>(
   });
 }
 
+// Busca todas as páginas de um endpoint paginado (o backend limita a 100 por página).
+// Usar para dropdowns/selects, onde todos os itens precisam aparecer.
+export async function apiGetAll<T>(
+  endpoint: string,
+  params?: Record<string, string | number | boolean | undefined>
+): Promise<ApiPaginatedResponse<T>> {
+  const PAGE_SIZE = 100;
+  const MAX_PAGES = 50; // proteção contra loops infinitos
+  const { page: _page, limit: _limit, ...rest } = params || {};
+  const all: T[] = [];
+  let total = 0;
+  let first: ApiPaginatedResponse<T> | null = null;
+
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const response = await apiGet<ApiPaginatedResponse<T>>(endpoint, {
+      ...(rest as Record<string, string | number | boolean>),
+      page,
+      limit: PAGE_SIZE,
+    });
+    if (!first) first = response;
+    total = response.total ?? 0;
+    all.push(...(response.data || []));
+    if (!response.data || response.data.length < PAGE_SIZE || all.length >= total) break;
+  }
+
+  return {
+    ...(first as ApiPaginatedResponse<T>),
+    data: all,
+    page: 1,
+    limit: all.length,
+    total: Math.max(total, all.length),
+    totalPages: 1,
+  };
+}
+
 export async function apiPost<T>(
   endpoint: string, 
   data: any

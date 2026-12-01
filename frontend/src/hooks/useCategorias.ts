@@ -19,7 +19,10 @@ export const useCategorias = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await CategoriasService.listar(params);
+      // Sem página explícita, carrega todas (uso em selects/filtros)
+      const response = params?.page
+        ? await CategoriasService.listar(params)
+        : await CategoriasService.listarTodas(params);
       setCategorias(response.data);
       return response;
     } catch (err) {

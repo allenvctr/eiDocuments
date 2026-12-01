@@ -2,6 +2,7 @@
 
 import { 
   apiGet, 
+  apiGetAll,
   apiPost, 
   apiPut, 
   apiDelete 
@@ -19,6 +20,11 @@ export class CategoriasService {
   // Listar todas as categorias (com paginação e filtros)
   static async listar(params?: CategoriaQueryParams): Promise<ApiPaginatedResponse<CategoriaDocumento>> {
     return apiGet<ApiPaginatedResponse<CategoriaDocumento>>('/categorias', params as Record<string, string | number | boolean>);
+  }
+
+  // Listar todas as categorias sem paginação (para selects/dropdowns)
+  static async listarTodas(params?: CategoriaQueryParams): Promise<ApiPaginatedResponse<CategoriaDocumento>> {
+    return apiGetAll<CategoriaDocumento>('/categorias', params as Record<string, string | number | boolean>);
   }
 
   // Buscar categoria por ID
@@ -45,10 +51,9 @@ export class CategoriasService {
   static async listarPorDepartamento(departamentoId: string, ativo?: boolean): Promise<ApiPaginatedResponse<CategoriaDocumento>> {
     const params: CategoriaQueryParams = {
       departamento: departamentoId,
-      ativo,
-      limit: 100
+      ativo
     };
-    return this.listar(params);
+    return this.listarTodas(params);
   }
 
   // Buscar categorias por texto (busca em nome e código)
@@ -68,7 +73,7 @@ export class CategoriasService {
       ativo: true,
       departamento: departamentoId
     };
-    return this.listar(params);
+    return this.listarTodas(params);
   }
 
   // Verificar se código já existe no departamento

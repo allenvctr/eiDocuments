@@ -2,6 +2,7 @@
 
 import {
   apiGet,
+  apiGetAll,
   apiPost,
   apiPut,
   apiDelete
@@ -58,20 +59,18 @@ export class TiposService {
   static async listarAtivos(categoriaId?: string): Promise<ApiPaginatedResponse<TipoDocumento>> {
     const params: TipoQueryParams = {
       ativo: true,
-      limit: 100,
       ...(categoriaId ? { categoria: categoriaId } : {})
     };
-    return this.listar(params);
+    return apiGetAll<TipoDocumento>('/tipos', params as Record<string, string | number | boolean>);
   }
 
   // Listar apenas tipos ativos de um departamento específico (opcionalmente filtrados por categoria)
   static async listarAtivosPorDepartamento(departamentoId: string, categoriaId?: string): Promise<ApiPaginatedResponse<TipoDocumento>> {
     const params: TipoQueryParams = {
       ativo: true,
-      limit: 100,
       ...(categoriaId ? { categoria: categoriaId } : {})
     };
-    return this.listarPorDepartamento(departamentoId, params);
+    return apiGetAll<TipoDocumento>(`/tipos/departamento/${departamentoId}`, params as Record<string, string | number | boolean>);
   }
 
   // Verificar se código já existe
